@@ -1,4 +1,4 @@
-const CACHE = 'white-elephant-v3-holiday';
+const CACHE = 'white-elephant-v4-center-stage';
 const CORE = ['/', '/index.html', '/favicon.svg'];
 self.addEventListener('install', (event) => {
   event.waitUntil(

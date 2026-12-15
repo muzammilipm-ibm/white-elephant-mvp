@@ -42,6 +42,7 @@ import {
   type Gift,
 } from './features/event';
 import { exportEvent, loadEvent, readBackup, saveEvent } from './services/storage';
+import WheelSpotlight from './components/WheelSpotlight';
 
 type View = 'dashboard' | 'participants' | 'gifts';
 type Modal =
@@ -50,7 +51,6 @@ type Modal =
   | 'rules'
   | 'settings'
   | 'picker'
-  | 'wheel'
   | 'demo'
   | 'reset'
   | 'import'
@@ -190,6 +190,7 @@ export default function App() {
     if (!spinningRef.current) setModal(null);
   }, []);
   const openModal = (next: Modal) => {
+    if (spinningRef.current) return;
     setFormError('');
     setName('');
     setEmoji('🎁');
@@ -218,6 +219,7 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', handler);
   }, []);
   function change(update: (s: EventState) => EventState) {
+    if (spinningRef.current) return;
     if (storageBlocked) {
       setNotice(
         'Load a demo, start fresh, or import a valid backup before editing. Your unreadable saved data is being preserved.',
@@ -235,6 +237,7 @@ export default function App() {
     }
   }
   function replace(next: EventState) {
+    if (spinningRef.current) return;
     setState(next);
     stateRef.current = next;
     setPreviousState(null);
@@ -288,7 +291,8 @@ export default function App() {
     const winner = pool[Math.floor((random[0] / 4294967296) * pool.length)];
     spinningRef.current = true;
     setSpinning(true);
-    setModal('wheel');
+    setView('dashboard');
+    setWheelName(pool[0].name);
     for (let i = 0; i < 23; i++)
       timers.current.push(
         setTimeout(() => setWheelName(pool[i % pool.length].name), i * 65 + i * i * 2),
@@ -342,7 +346,7 @@ export default function App() {
       g.name.toLowerCase().includes(search.toLowerCase()),
   );
   const mayPick =
-    !active && eligible.length > 0 && state.gifts.length > 0 && !complete && !storageBlocked;
+    !active && eligible.length > 0 && state.gifts.length > 0 && !complete && !storageBlocked && !spinning;
   function giftCard(gift: Gift, index: number) {
     const ownerIndex = state.participants.findIndex((p) => p.id === gift.ownerId);
     const owner = state.participants[ownerIndex];
@@ -611,6 +615,22 @@ export default function App() {
               </button>
             </div>
           )}
+          {view === 'dashboard' && (
+            <WheelSpotlight
+              eligibleCount={eligible.length}
+              activeName={active?.name}
+              complete={complete}
+              spinning={spinning}
+              previewName={wheelName}
+              mayPick={mayPick}
+              onSpin={spin}
+              onManualPick={() => openModal('picker')}
+              onViewGifts={() => document.querySelector('.turn-banner')?.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                block: 'start',
+              })}
+            />
+          )}
           <section className="stats-grid" aria-label="Event statistics">
             {[
               {
@@ -871,59 +891,6 @@ export default function App() {
               </div>
               {view === 'dashboard' && (
                 <aside className="right-column">
-                  <section className="panel next-player-panel">
-                    <div className="mini-panel-title">
-                      <h2>The next lucky one</h2>
-                      <span className="live-chip">LIVE</span>
-                    </div>
-                    <div className="wheel-stage">
-                      <div className="wheel-pointer" />
-                      <div className={`decorative-wheel ${spinning ? 'spinning' : ''}`}>
-                        <div className="wheel-lines" />
-                        <div className="wheel-center">
-                          <GiftIcon size={25} strokeWidth={1.7} />
-                        </div>
-                        <span className="wheel-spark s1">✦</span>
-                        <span className="wheel-spark s2">✦</span>
-                        <span className="wheel-spark s3">✧</span>
-                      </div>
-                    </div>
-                    <h3>
-                      {active
-                        ? active.name
-                        : complete
-                          ? 'Joy, delivered.'
-                          : 'A spin away from a surprise'}
-                    </h3>
-                    <p>
-                      {active
-                        ? 'Your moment. Your move.'
-                        : `${eligible.length} participants in the running`}
-                    </p>
-                    <button
-                      className="button primary spin-button"
-                      disabled={!mayPick || spinning}
-                      onClick={spin}
-                    >
-                      <Shuffle size={16} />
-                      {active
-                        ? 'Finish current turn'
-                        : complete
-                          ? 'Exchange complete'
-                          : 'Spin the wheel'}
-                      <kbd>SPACE</kbd>
-                    </button>
-                    <button
-                      className="manual-pick"
-                      disabled={!mayPick}
-                      onClick={() => openModal('picker')}
-                    >
-                      Using the physical wheel?{' '}
-                      <span>
-                        Pick manually <ChevronRight size={12} />
-                      </span>
-                    </button>
-                  </section>
                   <section className="panel activity-panel">
                     <div className="mini-panel-title">
                       <h2>A little play-by-play</h2>
@@ -970,6 +937,7 @@ export default function App() {
                     {previousState && (
                       <button
                         className="undo-button"
+                        disabled={spinning}
                         onClick={() => {
                           setState(previousState);
                           stateRef.current = previousState;
@@ -1049,10 +1017,6 @@ export default function App() {
                     ? 'Behind the festivities.'
                     : modal === 'picker'
                       ? 'And the next player is…'
-                      : modal === 'wheel'
-                        ? spinning
-                          ? 'Let fate do its thing.'
-                          : 'Your moment has arrived.'
                         : modal === 'demo'
                           ? 'Take it for a festive spin?'
                           : modal === 'import'
@@ -1236,30 +1200,6 @@ export default function App() {
                 ))}
               </div>
             </>
-          )}
-          {modal === 'wheel' && (
-            <div className="wheel-result">
-              <div className={`result-orbit ${spinning ? 'is-spinning' : ''}`}>
-                <Shuffle size={40} />
-              </div>
-              <span className="eyebrow">
-                {spinning ? 'A LITTLE SUSPENSE…' : 'THE NEXT LUCKY ONE'}
-              </span>
-              <h3 aria-live="polite">{wheelName}</h3>
-              <p>
-                {spinning
-                  ? 'Good gifts come to those who wait.'
-                  : 'Open something new. Or steal something good.'}
-              </p>
-              <button
-                className="button primary full-width"
-                disabled={spinning}
-                onClick={closeModal}
-              >
-                {spinning ? 'Choosing your next player…' : 'Let’s see those gifts'}
-                {!spinning && <ArrowRight size={16} />}
-              </button>
-            </div>
           )}
           {(modal === 'demo' || modal === 'reset' || modal === 'import') && (
             <div className="confirm-content">
