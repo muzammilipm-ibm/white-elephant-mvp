@@ -199,3 +199,31 @@ test('handles a 100-participant event with synchronized manual selection', async
   await expect(page.getByText('99 participants in the running')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('celebrates with blue-and-white branding, holiday colors, and a green active turn', async ({
+  page,
+}) => {
+  await demo(page);
+  await expect(page.locator('.brand-icon')).toHaveCSS('background-color', 'rgb(15, 98, 254)');
+  await expect(page.locator('.brand-icon')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.spin-button')).toHaveCSS('background-color', 'rgb(218, 30, 40)');
+  await expect(page.locator('.turn-banner')).toHaveCSS(
+    'border-left-color',
+    'rgba(250, 77, 86, 0.376)',
+  );
+  const wheel = await page
+    .locator('.decorative-wheel')
+    .evaluate((el) => getComputedStyle(el).backgroundImage);
+  for (const color of [
+    'rgb(218, 30, 40)',
+    'rgb(255, 255, 255)',
+    'rgb(25, 128, 56)',
+    'rgb(15, 98, 254)',
+  ])
+    expect(wheel).toContain(color);
+  await pick(page, 'Alex Morgan');
+  await expect(page.locator('.turn-banner')).toHaveClass(/has-active-player/);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: 'test-results/holiday-party-tv.png', fullPage: false });
+});

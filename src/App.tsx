@@ -63,7 +63,14 @@ const initials = (name: string) =>
     .map((p) => p[0])
     .join('')
     .toUpperCase();
-const colors = ['peach', 'mint', 'lavender', 'blue', 'rose', 'yellow'];
+const colors = [
+  'party-red',
+  'party-green',
+  'party-blue',
+  'party-white',
+  'party-holly',
+  'party-frost',
+];
 const emojis = ['🎁', '☕', '🪴', '🎧', '🧣', '🌶️', '🎲', '🕯️', '💡', '🥤', '📚', '🍫'];
 function Avatar({
   name,
@@ -610,28 +617,28 @@ export default function App() {
                 label: 'PARTICIPANTS',
                 value: state.participants.length,
                 icon: Users,
-                color: 'peach',
+                color: 'party-red',
                 note: `${eligible.length} waiting for a gift`,
               },
               {
                 label: 'GIFTS IN THE MIX',
                 value: state.gifts.length,
                 icon: GiftIcon,
-                color: 'lavender',
+                color: 'party-blue',
                 note: `${state.gifts.length - opened} still under wraps`,
               },
               {
                 label: 'GIFTS STOLEN',
                 value: totalSteals,
                 icon: Zap,
-                color: 'mint',
+                color: 'party-green',
                 note: 'It’s all in the holiday spirit',
               },
               {
                 label: 'LOCKED & LOVED',
                 value: locked,
                 icon: LockKeyhole,
-                color: 'blue',
+                color: 'party-white',
                 note: `Safe after ${STEAL_LIMIT} steals`,
               },
             ].map(({ label, value, icon: Icon, color, note }) => (

@@ -466,27 +466,27 @@ h1 {
   color: #a4b8d2;
   margin-top: 6px;
 }
-.peach {
+.party-red {
   background: #fa4d5624;
   color: var(--red-light);
 }
-.mint {
+.party-green {
   background: #42be6524;
   color: var(--green-light);
 }
-.lavender {
+.party-blue {
   background: #4589ff24;
   color: #a6c8ff;
 }
-.blue {
+.party-white {
   background: #ffffff16;
   color: var(--snow);
 }
-.rose {
+.party-holly {
   background: #da1e2824;
   color: #ffb3b8;
 }
-.yellow {
+.party-frost {
   background: #0f62fe24;
   color: #d0e2ff;
 }
@@ -1037,7 +1037,7 @@ h1 {
 .manual-pick > span {
   display: inline-flex;
   align-items: center;
-  color: #b9b6af;
+  color: #d0e2ff;
   gap: 1px;
   white-space: nowrap;
 }
@@ -1062,7 +1062,7 @@ h1 {
   place-items: center;
   background: #173157;
   border-radius: 50%;
-  color: #a29a89;
+  color: #a6c8ff;
   margin: 0 auto 13px;
 }
 .activity-empty p {
@@ -1134,7 +1134,7 @@ h1 {
   padding: 12px 0;
   border-top: 1px solid var(--line);
   width: 100%;
-  color: #b6ae9f;
+  color: #a6c8ff;
   font-size: 9px;
 }
 .undo-button:hover {
@@ -1217,7 +1217,7 @@ h1 {
 .empty-state .text-button {
   margin-top: 14px;
   font-size: 9px;
-  color: #a5a098;
+  color: #a6c8ff;
 }
 .page-footer {
   display: flex;
@@ -1242,7 +1242,7 @@ h1 {
 }
 .footer-star {
   font-size: 13px;
-  color: #9b8b74;
+  color: #6fdc8c;
 }
 .page-footer > button {
   display: flex;
@@ -1337,7 +1337,7 @@ h1 {
   padding: 9px 4px;
 }
 .remove-gift:hover {
-  color: #dd9c96;
+  color: #ffb3b8;
 }
 .modal-backdrop {
   position: fixed;
@@ -1500,7 +1500,7 @@ h1 {
   text-align: left;
   padding: 17px 0;
   border-bottom: 1px solid #304a6e;
-  color: #b0ac9f;
+  color: #c7daf5;
 }
 .settings-list > button > span {
   flex: 1;
@@ -1520,7 +1520,7 @@ h1 {
   color: var(--accent);
 }
 .settings-list > button.danger-text {
-  color: #d7a09a;
+  color: #ffb3b8;
 }
 .picker-list {
   max-height: 340px;
@@ -1580,7 +1580,7 @@ h1 {
 }
 .wheel-result .eyebrow {
   justify-content: center;
-  color: #bda782;
+  color: #a6c8ff;
   font-size: 9px;
 }
 .wheel-result h3 {
