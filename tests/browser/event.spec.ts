@@ -73,15 +73,21 @@ test('runs steal chains, prevents immediate steal-back, locks on third steal, an
   await page.screenshot({ path: 'test-results/dashboard-tv.png', fullPage: true });
   expect(errors).toEqual([]);
 });
-test('Space selects exactly one participant and spinning cannot overlap', async ({ page }) => {
+test('Space spins the central wheel exactly once without a popup or overlapping operations', async ({
+  page,
+}) => {
   await demo(page);
   await page.locator('h1').click();
   await page.keyboard.press('Space');
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('.decorative-wheel')).toHaveClass(/spinning/);
+  await expect(page.locator('.spin-button')).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Using the physical wheel/ })).toBeDisabled();
   await page.keyboard.press('Space');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Let’s see those gifts' }).click();
+  await page.getByRole('button', { name: 'Event settings', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.decorative-wheel')).not.toHaveClass(/spinning/);
+  await expect(page.getByRole('button', { name: 'Choose a gift', exact: true })).toBeVisible();
   const value = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('white-elephant.event.v1')!),
   );
@@ -89,6 +95,11 @@ test('Space selects exactly one participant and spinning cannot overlap', async 
   expect(
     value.activity.filter((a: { text: string }) => a.text.includes('is up next')),
   ).toHaveLength(1);
+  await page.locator('h1').click();
+  await page.keyboard.press('Space');
+  await expect(page.locator('.decorative-wheel')).not.toHaveClass(/spinning/);
+  await page.getByRole('button', { name: 'Choose a gift', exact: true }).click();
+  await expect(page.locator('.turn-banner')).toBeInViewport();
 });
 test('production app reloads offline with event data intact', async ({ page, context }) => {
   await demo(page);
@@ -226,4 +237,42 @@ test('celebrates with blue-and-white branding, holiday colors, and a green activ
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/holiday-party-tv.png', fullPage: false });
+});
+
+test('makes the wheel large, centered, and above the statistics on desktop and TV', async ({
+  page,
+}) => {
+  await demo(page);
+  for (const width of [1440, 1920]) {
+    await page.setViewportSize({ width, height: 1080 });
+    const stage = await page.locator('.wheel-spotlight').boundingBox();
+    const wheel = await page.locator('.decorative-wheel').boundingBox();
+    const stats = await page.locator('.stats-grid').boundingBox();
+    expect(stage).not.toBeNull();
+    expect(wheel).not.toBeNull();
+    expect(stats).not.toBeNull();
+    expect(wheel!.width).toBeGreaterThanOrEqual(width === 1440 ? 400 : 490);
+    expect(Math.abs(wheel!.x + wheel!.width / 2 - (stage!.x + stage!.width / 2))).toBeLessThan(3);
+    expect(stage!.y + stage!.height).toBeLessThan(stats!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: 'test-results/center-stage-tv.png', fullPage: false });
+  await page.setViewportSize({ width: 375, height: 900 });
+  const mobileWheel = await page.locator('.decorative-wheel').boundingBox();
+  expect(mobileWheel!.width).toBeGreaterThanOrEqual(240);
+  await expect(page.locator('.spin-button')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('returns to the central wheel when a spin starts from the gift board', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await demo(page);
+  await page.getByRole('button', { name: 'Pick next player', exact: true }).click();
+  await expect(page.locator('.wheel-spotlight')).toBeInViewport({ ratio: 0.9 });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.decorative-wheel')).not.toHaveClass(/spinning/);
+  await expect(page.getByRole('button', { name: 'Choose a gift', exact: true })).toBeVisible();
 });

@@ -46,15 +46,7 @@ import WheelSpotlight from './components/WheelSpotlight';
 
 type View = 'dashboard' | 'participants' | 'gifts';
 type Modal =
-  | 'participant'
-  | 'gift'
-  | 'rules'
-  | 'settings'
-  | 'picker'
-  | 'demo'
-  | 'reset'
-  | 'import'
-  | null;
+  'participant' | 'gift' | 'rules' | 'settings' | 'picker' | 'demo' | 'reset' | 'import' | null;
 const initial = loadEvent();
 const initials = (name: string) =>
   name
@@ -293,6 +285,12 @@ export default function App() {
     setSpinning(true);
     setView('dashboard');
     setWheelName(pool[0].name);
+    requestAnimationFrame(() => {
+      document.querySelector('.wheel-spotlight')?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    });
     for (let i = 0; i < 23; i++)
       timers.current.push(
         setTimeout(() => setWheelName(pool[i % pool.length].name), i * 65 + i * i * 2),
@@ -346,7 +344,12 @@ export default function App() {
       g.name.toLowerCase().includes(search.toLowerCase()),
   );
   const mayPick =
-    !active && eligible.length > 0 && state.gifts.length > 0 && !complete && !storageBlocked && !spinning;
+    !active &&
+    eligible.length > 0 &&
+    state.gifts.length > 0 &&
+    !complete &&
+    !storageBlocked &&
+    !spinning;
   function giftCard(gift: Gift, index: number) {
     const ownerIndex = state.participants.findIndex((p) => p.id === gift.ownerId);
     const owner = state.participants[ownerIndex];
@@ -625,10 +628,14 @@ export default function App() {
               mayPick={mayPick}
               onSpin={spin}
               onManualPick={() => openModal('picker')}
-              onViewGifts={() => document.querySelector('.turn-banner')?.scrollIntoView({
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-                block: 'start',
-              })}
+              onViewGifts={() =>
+                document.querySelector('.turn-banner')?.scrollIntoView({
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 'auto'
+                    : 'smooth',
+                  block: 'start',
+                })
+              }
             />
           )}
           <section className="stats-grid" aria-label="Event statistics">
@@ -1017,11 +1024,11 @@ export default function App() {
                     ? 'Behind the festivities.'
                     : modal === 'picker'
                       ? 'And the next player is…'
-                        : modal === 'demo'
-                          ? 'Take it for a festive spin?'
-                          : modal === 'import'
-                            ? 'Restore this exchange?'
-                            : 'A fresh start?'
+                      : modal === 'demo'
+                        ? 'Take it for a festive spin?'
+                        : modal === 'import'
+                          ? 'Restore this exchange?'
+                          : 'A fresh start?'
           }
           description={
             modal === 'participant'
